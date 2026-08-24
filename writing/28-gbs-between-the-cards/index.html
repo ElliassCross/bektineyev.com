@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28 GB/s between the cards, and it doesn't matter — Rashid Bektineyev</title>
+<meta name="description" content="Tensor parallelism on two AMD Instinct MI210 without an Infinity Fabric bridge. The link delivers 89% of its theoretical ceiling and the configuration is still unusable.">
+<link rel="canonical" href="https://bektineyev.com/writing/28-gbs-between-the-cards/">
+<meta property="og:title" content="28 GB/s between the cards, and it doesn't matter">
+<meta property="og:description" content="Tensor parallelism on a bridgeless AMD Instinct pair: 0.2 tokens/s against 113 on a single card, with a healthy link.">
+<meta property="og:url" content="https://bektineyev.com/writing/28-gbs-between-the-cards/">
+<meta property="og:type" content="article">
+<style>
+:root { --fg:#1a1a1a; --muted:#666; --link:#0b5fff; --rule:#e5e5e5; --bg:#fff; --code-bg:#f6f6f6; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg:#e8e8e8; --muted:#999; --link:#6ea8ff; --rule:#2a2a2a; --bg:#141414; --code-bg:#1e1e1e; }
+}
+* { box-sizing: border-box; }
+body {
+  max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 6rem;
+  font: 17px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--fg); background: var(--bg);
+}
+.back { font-size:.875rem; color:var(--muted); display:block; margin-bottom:2.5rem; }
+h1 { font-size:1.75rem; line-height:1.25; margin:0 0 .5rem; letter-spacing:-.015em; }
+.date { color:var(--muted); font-size:.875rem; margin:0 0 2.5rem; }
+h2 { font-size:1.15rem; margin:2.75rem 0 1rem; letter-spacing:-.01em; }
+p { margin:0 0 1.15rem; }
+a { color:var(--link); }
+hr { border:0; border-top:1px solid var(--rule); margin:2.5rem 0; }
+strong { font-weight:650; }
+table { border-collapse:collapse; width:100%; margin:1.5rem 0; font-size:.9375rem; }
+th, td { text-align:left; padding:.5rem .75rem .5rem 0; border-bottom:1px solid var(--rule); }
+th { font-weight:600; color:var(--muted); font-size:.8125rem; text-transform:uppercase; letter-spacing:.04em; }
+code { background:var(--code-bg); padding:.1em .35em; border-radius:3px; font-size:.875em;
+       font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+blockquote { margin:1.5rem 0; padding-left:1rem; border-left:3px solid var(--rule); color:var(--muted); }
+footer { margin-top:4rem; padding-top:1.5rem; border-top:1px solid var(--rule); color:var(--muted); font-size:.875rem; }
+</style>
+</head>
+<body>
+
+<a class="back" href="/">← Rashid Bektineyev</a>
+
+<h1>28 GB/s between the cards, and it doesn't matter</h1>
+<p class="date">24 August 2026</p>
+
+<p>Two AMD Instinct MI210 in one machine, connected over PCIe Gen4 x16 with no Infinity Fabric bridge. Before splitting a model across them, I did what everyone does: measured the link.</p>
+
+<p>The numbers were good. Peer-to-peer worked. Device-to-device transfers ran at 28.15 GB/s — 89% of the 31.5 GB/s theoretical ceiling for Gen4 x16. Falling back to host staging cost exactly 2×, confirming the direct path was real. PCIe atomics routed correctly on both root ports. Latency for a 4 KiB transfer was 15 microseconds.</p>
+
+<p>Every metric you would check before committing to tensor parallelism came back healthy.</p>
+
+<p>Tensor parallelism on that pair produces <strong>0.2 tokens per second</strong>, against 113 on a single card.</p>
+
+<hr>
+
+<h2>The machine</h2>
+
+<p>Two MI210, 64 GB HBM2e each, gfx90a, CDNA2. Host is a Threadripper PRO 7995WX with 660 GB of RAM. Ubuntu 24.04, ROCm 7.0.0, vLLM 0.19.1 pinned by image digest.</p>
+
+<p>The platform choice was deliberate. Threadripper PRO on WRX90 provides 128 PCIe lanes — enough to give both accelerators a full x16 link with nothing shared and no switch in between. On server platforms at a comparable budget that is hard to arrange, and lanes were the thing being optimised for.</p>
+
+<p>They were delivered. Both cards negotiate Gen4 x16 and hold it under load. What follows is what happened when I tried to use them as one machine instead of two.</p>
+
+<h2>What the link measures</h2>
+
+<p>I wrote a forty-line HIP probe, because AMD's own <code>rocm-bandwidth-test</code> in ROCm 7.0 does not work — the measurement plugin ships on disk but isn't loaded, the documented flags are rejected as invalid subcommands, and the bundled launcher calls a binary by relative path and dies from any directory but one. That is its own small story.</p>
+
+<p>The probe sweeps transfer size:</p>
+
+<table>
+<tr><th>Transfer size</th><th>Bandwidth</th><th>Fraction of link</th></tr>
+<tr><td>4 KiB</td><td>0.28 GB/s</td><td>1%</td></tr>
+<tr><td>64 KiB</td><td>3.46 GB/s</td><td>12%</td></tr>
+<tr><td>1 MiB</td><td>18.31 GB/s</td><td>65%</td></tr>
+<tr><td>4 MiB</td><td>26.10 GB/s</td><td>93%</td></tr>
+<tr><td>256 MiB</td><td>28.15 GB/s</td><td>100%</td></tr>
+</table>
+
+<p>Below about 4 MiB the link is latency-bound; above it, bandwidth-bound. Every interconnect has this shape. What matters is where your workload sits on it.</p>
+
+<p>A tensor-parallel all-reduce during token generation moves <code>batch × hidden × 2</code> bytes. For a 14B model with hidden size 5120 at batch size 1, that is about 10 KiB. Twice per layer, forty layers: eighty collectives of 10 KiB for every single token generated.</p>
+
+<p>Ten kilobytes. Second row of the table, where the link delivers twelve percent of what it can.</p>
+
+<p>Even so, the arithmetic looked survivable: eighty collectives at 15 µs is 1.2 ms per token, against roughly 27 ms of compute for that model on one card. Halve the compute, pay 1.2 ms of communication, come out ahead — something like 1.8×.</p>
+
+<p>That is what I expected. It is not what happened.</p>
+
+<h2>What actually happened</h2>
+
+<p>Three models, each measured on one card and then with <code>--tensor-parallel-size 2</code>.</p>
+
+<table>
+<tr><th>Model</th><th>Single card</th><th>TP=2</th></tr>
+<tr><td>Qwen3-4B-Instruct</td><td>113 tok/s</td><td>0.2 tok/s</td></tr>
+<tr><td>Hermes-4-14B</td><td>38.9 tok/s</td><td>never became ready</td></tr>
+<tr><td>Gemma-4-26B-A4B (MoE)</td><td>66.5 tok/s</td><td>20 tokens in 388 s</td></tr>
+</table>
+
+<p>Not degraded. Not "worse than expected." Three orders of magnitude.</p>
+
+<p>During a TP=2 run both GPUs sat at 0% utilisation and 47 watts each — against 234 watts for the same model on a single card. The Grafana traces show the two cards oscillating between 0% and 100% in antiphase: every spike on one lands in a trough on the other. They are not computing in parallel. They are taking turns waiting for each other.</p>
+
+<p>The 14B model never reached readiness at all. CUDA graph capture took 14 minutes 29 seconds — seventeen seconds for each of 51 batch sizes, against four seconds for the entire capture on one card. Each captured size runs the model through its collectives, and on this topology that is expensive. After capture finished, the engine sat logging that no shared memory broadcast block was available, indefinitely.</p>
+
+<h2>Ruling things out</h2>
+
+<p>The obvious explanations do not survive contact.</p>
+
+<p><strong>Was peer access actually enabled?</strong> Confirmed three ways: <code>hipDeviceCanAccessPeer</code> returns true, <code>torch.cuda.can_device_access_peer</code> returns true from inside the engine's container, and measured D2D bandwidth is exactly twice the host-staged path — which it would not be if traffic were quietly going through host memory.</p>
+
+<p><strong>Were the root ports blocking atomics?</strong> <code>AtomicOpsCap: Routing+</code> on both. No "PCIE atomic ops is not supported" anywhere in dmesg.</p>
+
+<p><strong>Was ACS the problem?</strong> Both root ports have <code>ReqRedir+</code> and <code>CmpltRedir+</code>, which forces peer traffic up to the root complex. The received wisdom is that this kills P2P. On this platform it demonstrably does not — 28 GB/s is not what a broken peer path looks like. The traffic does traverse the root complex; on WRX90 that appears to be nearly free in bandwidth terms.</p>
+
+<p><strong>Was it the CUDA graphs?</strong> Partly. Running with <code>--enforce-eager</code> cut startup from 23 minutes to 59 seconds. Generation still ran at 0.1 tok/s. Graph capture was a separate, additional problem, not the cause.</p>
+
+<p><strong>Was shared memory undersized?</strong> Raised <code>--shm-size</code> from 16G to 64G with <code>--ipc=host</code>. No change.</p>
+
+<p><strong>Was I filtering the wrong device?</strong> AMD's documentation recommends <code>CUDA_VISIBLE_DEVICES</code> over <code>HIP_VISIBLE_DEVICES</code> on ROCm. I tested both: on ROCm 7.0 they select the same card. The variable is not the problem — though the enumeration order is, in a way that cost me an afternoon.</p>
+
+<h2>Where the time goes</h2>
+
+<p>The gap between what raw transfer latency predicts (1.2 ms per token) and what the engine delivers (10 seconds per token) is four orders of magnitude. That gap is not in moving bytes.</p>
+
+<p><code>hipMemcpyPeer</code> measures one process copying memory. A tensor-parallel all-reduce is two processes, each with its own stream, synchronising through shared memory and RCCL, on a topology where every packet climbs to the root complex and comes back down. The barrier — not the transfer — is what costs.</p>
+
+<p>I do not have a clean measurement isolating that cost. <code>rccl-tests</code> is not packaged for ROCm 7.0 and building it from source was a bridge too far for one weekend. That is the obvious next experiment, and I would welcome someone running it.</p>
+
+<p>The practical conclusion does not depend on knowing the exact number:</p>
+
+<blockquote>A bandwidth test does not predict whether a topology can carry tensor parallelism. The link measured beautifully. The configuration is unusable. If you are choosing hardware and looking at interconnect bandwidth figures, you are looking at the wrong number.</blockquote>
+
+<h2>What to do instead</h2>
+
+<p>Run independent replicas. One model per card, a load balancer in front.</p>
+
+<p>Two replicas of Hermes-4-14B, both driven simultaneously at concurrency 16:</p>
+
+<table>
+<tr><th></th><th>Single card</th><th>Two replicas</th></tr>
+<tr><td>Output throughput</td><td>267.5 tok/s</td><td><strong>533.7 tok/s</strong></td></tr>
+<tr><td>Median TPOT</td><td>53.66 ms</td><td>53.81 / 53.67 ms</td></tr>
+<tr><td>P99 TTFT</td><td>4123 ms</td><td>4188 / 4139 ms</td></tr>
+</table>
+
+<p>1.995×. Latency identical to three significant figures. The replicas do not contend — not over PCIe, not over host memory, not over CPU. Startup takes 75 seconds instead of never.</p>
+
+<p>This is what the hardware is good for. Two cards without a fast interconnect are two machines that happen to share a chassis, and the moment you treat them as one machine, you lose everything.</p>
+
+<p>The corollary is uncomfortable but worth stating: <strong>if a model does not fit on one of your cards, on this topology you do not have that model.</strong> Tensor parallelism is not a workaround. Quantise, pick a smaller model, or buy different hardware.</p>
+
+<h2>The one case where capacity might argue back</h2>
+
+<p>Gemma-4-26B occupies 51.27 GiB of a 64 GiB card in weights alone. That leaves 5.64 GiB for KV cache — vLLM reports a maximum concurrency of <strong>1.68×</strong>. The model can hold roughly one and a half full-length requests. It is not a throughput problem; it is a capacity problem.</p>
+
+<p>Split across two cards, the same model has 29.55 GiB of cache and a maximum concurrency of <strong>79.30×</strong>. Forty-seven times the capacity.</p>
+
+<p>For about ten minutes this looked like the exception — the case where tensor parallelism buys something replication cannot, because replication does not reduce per-card weight footprint.</p>
+
+<p>Then I measured it: twenty tokens in 388 seconds. Nineteen seconds per token. The capacity is real and completely unusable — forty-seven times the room to serve requests you cannot serve.</p>
+
+<h2>The afternoon I lost</h2>
+
+<p>Worth including because the failure mode is invisible.</p>
+
+<p>This node reports three different GPU orderings. <code>HIP_VISIBLE_DEVICES</code> and torch number the cards one way; <code>rocm-smi</code> numbers them the other way; KFD node IDs are a third order again. A container started with <code>HIP_VISIBLE_DEVICES=0</code> runs on the card at PCI bus <code>e3</code>. Monitoring <code>rocm-smi GPU[0]</code> watches bus <code>c3</code> — the other card.</p>
+
+<p>I collected a full energy sweep this way. It produced a clean, plausible curve: energy per token falling steadily with concurrency, exactly the shape theory predicts. It was the idle draw of a neighbouring card divided by a growing token count. The real figures were four times higher.</p>
+
+<p>Nothing errors. Nothing warns. The numbers just quietly describe a different piece of hardware. If you take one operational thing from this: anchor every measurement to the PCI bus, never to an index.</p>
+
+<p>Seven more of these are in the repository.</p>
+
+<h2>Caveats</h2>
+
+<p>One machine, one pair of cards, one software stack. A bridged MI210 pair, or two cards under a single root port, would behave differently — the mechanism would still apply, but its magnitude would not. I would be glad to see numbers from another topology.</p>
+
+<p>Power figures are GPU package only (<code>PPT</code> via hwmon), not wall power. CPU, host memory and PSU losses are outside the boundary. Comparisons between configurations here are internally consistent; absolute cost-per-token figures derived from them are not.</p>
+
+<p>Thermal drift was not controlled for: sweeps ran from low to high concurrency on a warming card, and I did not re-run them in reverse to confirm the ordering did not matter.</p>
+
+<p>Everything — the probe, the sweep harness, the raw CSVs, the environment snapshot, and the eight things that cost me hours — is at <a href="https://github.com/ElliassCross/instinct-pcie-inference">github.com/ElliassCross/instinct-pcie-inference</a>. If you have a bridgeless pair of anything, the probe takes two minutes to build and run, and I would like to see your curve.</p>
+
+<footer>
+Rashid Bektineyev · <a href="/">bektineyev.com</a> · <a href="https://github.com/ElliassCross">GitHub</a>
+</footer>
+
+</body>
+</html>

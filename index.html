@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rashid Bektineyev — LLM inference infrastructure</title>
+<meta name="description" content="Engineer working on LLM inference infrastructure. Measurements and notes from running vLLM on AMD Instinct hardware.">
+<link rel="canonical" href="https://bektineyev.com/">
+<meta property="og:title" content="Rashid Bektineyev">
+<meta property="og:description" content="LLM inference infrastructure. Measurements from AMD Instinct hardware.">
+<meta property="og:url" content="https://bektineyev.com/">
+<meta property="og:type" content="website">
+<style>
+:root {
+  --fg: #1a1a1a;
+  --muted: #666;
+  --link: #0b5fff;
+  --rule: #e5e5e5;
+  --bg: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fg:#e8e8e8; --muted:#999; --link:#6ea8ff; --rule:#2a2a2a; --bg:#141414; }
+}
+* { box-sizing: border-box; }
+body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem 6rem;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+h1 { font-size: 1.5rem; margin: 0 0 .35rem; letter-spacing: -.01em; }
+.tagline { color: var(--muted); margin: 0 0 2.5rem; }
+h2 {
+  font-size: .8rem; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); font-weight: 600;
+  margin: 3rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+p { margin: 0 0 1rem; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { margin-bottom: 1.5rem; }
+.item-title { font-weight: 600; display: block; margin-bottom: .2rem; }
+.item-meta { color: var(--muted); font-size: .875rem; }
+.links a { margin-right: 1.25rem; }
+footer { margin-top: 4rem; color: var(--muted); font-size: .875rem; }
+</style>
+</head>
+<body>
+
+<h1>Rashid Bektineyev</h1>
+<p class="tagline">LLM inference infrastructure. AMD Instinct, ROCm, vLLM.</p>
+
+<p>
+I build and run on-premise inference systems — hardware selection through to
+the serving platform on top of it. Most of what I publish here is
+measurements: what a given configuration actually does, as opposed to what its
+specifications suggest it should.
+</p>
+
+<h2>Writing</h2>
+<ul>
+  <li>
+    <a class="item-title" href="/writing/28-gbs-between-the-cards/">28 GB/s between the cards, and it doesn't matter</a>
+    <span class="item-meta">Tensor parallelism on a bridgeless AMD Instinct pair. The link measures at 89% of its theoretical ceiling; the configuration is still unusable, and the reason is not bandwidth.</span>
+  </li>
+</ul>
+
+<h2>Work</h2>
+<ul>
+  <li>
+    <a class="item-title" href="https://github.com/ElliassCross/instinct-pcie-inference">instinct-pcie-inference</a>
+    <span class="item-meta">Measurements, tools and raw data from two MI210 on PCIe without an Infinity Fabric bridge. Includes a HIP peer-to-peer probe, a concurrency sweep harness with energy accounting, and eight documented pitfalls.</span>
+  </li>
+</ul>
+
+<h2>Elsewhere</h2>
+<p class="links">
+  <a href="https://github.com/ElliassCross">GitHub</a>
+  <a href="mailto:bektineyev@gmail.com">Email</a>
+</p>
+
+<footer>
+  Kokshetau, Kazakhstan · UTC+5
+</footer>
+
+</body>
+</html>
