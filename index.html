@@ -3,92 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rashid Bektineyev — LLM inference infrastructure</title>
-<meta name="description" content="Engineer working on LLM inference infrastructure. Measurements and notes from running vLLM on AMD Instinct hardware.">
+<title>Rashid Bektineyev — Solutions Architect, on-premise AI</title>
+<meta name="description" content="Solutions architect for on-premise AI: hardware, inference, the platform on top, and the operations that keep it running.">
 <link rel="canonical" href="https://bektineyev.com/">
-<meta property="og:title" content="Rashid Bektineyev">
-<meta property="og:description" content="LLM inference infrastructure. Measurements from AMD Instinct hardware.">
+<link rel="alternate" hreflang="en" href="https://bektineyev.com/">
+<link rel="alternate" hreflang="ru" href="https://bektineyev.com/ru/">
+<meta property="og:title" content="Rashid Bektineyev — Solutions Architect">
+<meta property="og:description" content="On-premise AI systems end to end: hardware, inference, platform, operations.">
 <meta property="og:url" content="https://bektineyev.com/">
-<meta property="og:type" content="website">
+<meta property="og:type" content="profile">
 <style>
-:root {
-  --fg: #1a1a1a;
-  --muted: #666;
-  --link: #0b5fff;
-  --rule: #e5e5e5;
-  --bg: #fff;
-}
+:root { --fg:#1a1a1a; --muted:#666; --link:#0b5fff; --rule:#e5e5e5; --bg:#fff; --tag:#f2f2f2; }
 @media (prefers-color-scheme: dark) {
-  :root { --fg:#e8e8e8; --muted:#999; --link:#6ea8ff; --rule:#2a2a2a; --bg:#141414; }
+  :root { --fg:#e8e8e8; --muted:#9a9a9a; --link:#6ea8ff; --rule:#2a2a2a; --bg:#141414; --tag:#1f1f1f; }
 }
 * { box-sizing: border-box; }
 body {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 4rem 1.25rem 6rem;
+  max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 6rem;
   font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: var(--fg);
-  background: var(--bg);
+  color: var(--fg); background: var(--bg);
 }
-h1 { font-size: 1.5rem; margin: 0 0 .35rem; letter-spacing: -.01em; }
-.tagline { color: var(--muted); margin: 0 0 2.5rem; }
+.lang { text-align: right; font-size: .875rem; margin-bottom: 2rem; color: var(--muted); }
+.lang a, .lang b { margin-left: .75rem; }
+h1 { font-size: 1.6rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
+.role { font-size: 1.05rem; margin: 0 0 .25rem; }
+.where { color: var(--muted); margin: 0 0 2rem; font-size: .9375rem; }
 h2 {
   font-size: .8rem; text-transform: uppercase; letter-spacing: .08em;
   color: var(--muted); font-weight: 600;
-  margin: 3rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+  margin: 3rem 0 1.1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
 }
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 p { margin: 0 0 1rem; }
 ul { list-style: none; padding: 0; margin: 0; }
-li { margin-bottom: 1.5rem; }
-.item-title { font-weight: 600; display: block; margin-bottom: .2rem; }
-.item-meta { color: var(--muted); font-size: .875rem; }
+.items > li { margin-bottom: 1.75rem; }
+.t { font-weight: 600; display: block; margin-bottom: .15rem; }
+.m { color: var(--muted); font-size: .875rem; display: block; margin-bottom: .35rem; }
+.d { display: block; }
+.d ul { margin: .4rem 0 0; }
+.d ul li { padding-left: 1rem; position: relative; margin-bottom: .2rem; }
+.d ul li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
+.stack { display: grid; grid-template-columns: 9rem 1fr; gap: .45rem 1rem; font-size: .9375rem; }
+.stack dt { color: var(--muted); }
+.stack dd { margin: 0; }
+.cv li { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; margin-bottom: .8rem; }
+.cv .y { color: var(--muted); font-size: .9375rem; }
 .links a { margin-right: 1.25rem; }
+.off { color: var(--muted); font-size: .8125rem; }
 footer { margin-top: 4rem; color: var(--muted); font-size: .875rem; }
+@media (max-width: 30rem) {
+  .stack, .cv li { grid-template-columns: 1fr; gap: .1rem; }
+  .stack dd { margin-bottom: .6rem; }
+}
 </style>
 </head>
 <body>
 
+<nav class="lang"><b>EN</b><a href="/ru/" hreflang="ru" lang="ru">RU</a></nav>
+
 <h1>Rashid Bektineyev</h1>
-<p class="tagline">LLM inference infrastructure. AMD Instinct, ROCm, vLLM.</p>
+<p class="role">Solutions Architect — on-premise AI infrastructure</p>
+<p class="where">Kokshetau, Kazakhstan · UTC+5 · open to remote work</p>
 
 <p>
-I build and run on-premise inference systems — hardware selection through to
-the serving platform on top of it. Most of what I publish here is
-measurements: what a given configuration actually does, as opposed to what its
-specifications suggest it should.
+I design and build AI systems that run on the customer's own hardware: choosing and
+assembling the servers, serving models on them, the platform and integrations on top,
+and the monitoring and operations that keep it running in closed networks.
+I have been writing software since I was sixteen, and I still build what I design.
+</p>
+<p>
+Most of my recent work is on AMD Instinct GPUs with ROCm. What I publish is measurements:
+what a configuration actually does, as opposed to what its datasheet suggests.
 </p>
 
-<h2>Writing</h2>
-<ul>
+<h2>Selected work</h2>
+<ul class="items">
   <li>
-    <a class="item-title" href="/writing/28-gbs-between-the-cards/">28 GB/s between the cards, and it doesn't matter</a>
-    <span class="item-meta">Tensor parallelism on a bridgeless AMD Instinct pair. The link measures at 89% of its theoretical ceiling; the configuration is still unusable, and the reason is not bandwidth.</span>
+    <span class="t">NeuroBox — sovereign on-premise AI server</span>
+    <span class="m">CTO · 2025–2026</span>
+    <span class="d">
+      A six-figure (USD) hardware-software appliance that runs AI fully offline, inside the customer's closed network — for organisations that cannot send data to a public cloud.
+      I assembled the hardware and wrote the software; the platform was then developed by a team of three over a year.
+      Presented at EXPO Astana in September 2025 as Kazakhstan's first autonomous supercomputer.
+      <ul>
+        <li>2× AMD Instinct MI210, AMD Threadripper PRO, ROCm, llama.cpp inference</li>
+        <li>Agent platform with MCP connectors, document processing and a multilingual web UI</li>
+        <li>Pluggable business modules: tender analysis (a local LLM extracts the facts from a full tender package, every value quoted and checked against the source) and résumé screening</li>
+      </ul>
+    </span>
+  </li>
+  <li>
+    <span class="t">LLM document-analysis platform in an isolated customer network</span>
+    <span class="m">Technical project lead · 2026 — ongoing</span>
+    <span class="d">
+      An LLM pipeline for analysing large sets of legal documents, deployed inside the customer's closed network.
+      One of my current projects: I lead it technically, redesigned the whole architecture and built all of its infrastructure, taking it from a development setup to production.
+      <ul>
+        <li>Deployment in a closed network with controlled outbound access</li>
+        <li>CI/CD, secrets management, monitoring and alerting</li>
+        <li>Information security: preparing the system and its documentation for the customer's security requirements</li>
+        <li>Cut a full analysis run from ~6.5 hours to 2–4 hours</li>
+        <li>Reworked every LLM call in the pipeline for reliability and put load control on the shared LLM service, so long runs finish without failures</li>
+        <li>Brought the whole container stack to one consistent standard</li>
+      </ul>
+    </span>
+  </li>
+  <li>
+    <span class="t">AI data-centre and cluster design</span>
+    <span class="m">Architect · 2026 — now</span>
+    <span class="d">
+      Requirements and architecture for a modular ~400 kW data centre and the first AI cluster for it:
+      ten racks at ~20 kW, GPU servers with 8× AMD Instinct MI355X each, two independent power and network paths,
+      200 GbE RoCE fabric, NVMe storage and backup. Phased purchasing, starting from one GPU server. A 50 MW site is at the negotiation stage.
+    </span>
+  </li>
+  <li>
+    <span class="t">Own engineering platform for development with AI agents</span>
+    <span class="m">Ongoing</span>
+    <span class="d">
+      A harness I wrote in which AI coding agents work under quality gates: self-contained task packages,
+      acceptance tests written before the code, mutation testing before release, secret scanning on every commit,
+      and an architect agent that reviews the executor's work. It runs on my own infrastructure with full monitoring and alerting.
+    </span>
   </li>
 </ul>
 
-<h2>Work</h2>
-<ul>
+<h2>Writing &amp; open source</h2>
+<ul class="items">
   <li>
-    <a class="item-title" href="https://github.com/ElliassCross/instinct-pcie-inference">instinct-pcie-inference</a>
-    <span class="item-meta">Measurements, tools and raw data from two MI210 on PCIe without an Infinity Fabric bridge. Includes a HIP peer-to-peer probe, a concurrency sweep harness with energy accounting, and eight documented pitfalls.</span>
+    <a class="t" href="/writing/28-gbs-between-the-cards/">28 GB/s between the cards, and it doesn't matter</a>
+    <span class="d">Tensor parallelism on a bridgeless AMD Instinct pair. The link measures at 89% of its theoretical ceiling; the configuration is still unusable, and the reason is not bandwidth.</span>
   </li>
   <li>
-    <a class="item-title" href="https://github.com/ElliassCross/production-llm-serving">production-llm-serving</a>
-    <span class="item-meta">What to deploy on a two-GPU node and why: two independent replicas behind a router, with the measurement behind each configuration decision. Verified at 813 tok/s aggregate with an even split across replicas.</span>
+    <a class="t" href="https://github.com/ElliassCross/instinct-pcie-inference">instinct-pcie-inference</a>
+    <span class="d">Measurements, tools and raw data from two MI210 on PCIe without an Infinity Fabric bridge: a HIP peer-to-peer probe, a concurrency sweep with energy accounting, eight documented pitfalls.</span>
+  </li>
+  <li>
+    <a class="t" href="https://github.com/ElliassCross/production-llm-serving">production-llm-serving</a>
+    <span class="d">What to deploy on a two-GPU node and why: two independent replicas behind a router, with the measurement behind each decision. 813 tok/s aggregate, evenly split.</span>
   </li>
 </ul>
 
-<h2>Elsewhere</h2>
+<h2>Stack</h2>
+<dl class="stack">
+  <dt>AI &amp; inference</dt><dd>AMD Instinct, ROCm, llama.cpp, vLLM, embeddings and RAG (pgvector, Qdrant), MCP, agents</dd>
+  <dt>Infrastructure</dt><dd>Linux, Docker, systemd, nginx, WireGuard, Cloudflare (Tunnel, Access, Pages)</dd>
+  <dt>Operations</dt><dd>Prometheus, Grafana, Loki, Alertmanager, GitLab CI/CD, Vault</dd>
+  <dt>Development</dt><dd>Python, TypeScript / Node.js, PostgreSQL, SQLite, pytest, mutation testing</dd>
+</dl>
+
+<h2>Experience</h2>
+<ul class="cv">
+  <li><span class="y">2026 — now</span><span>Solutions Architect, Stream Solutions</span></li>
+  <li><span class="y">2025 — 2026</span><span>CTO, NeuroBox (on-premise AI). Joined Stream Solutions in 2025, then transferred to NeuroBox</span></li>
+  <li><span class="y">2022 — 2025</span><span class="d">IT Project Lead / IT Infrastructure Engineer, NSK Ecosphere (neural network corporation), Moscow <small class="off">(officially Systems Administrator)</small>. Ran infrastructure and projects, reporting directly to the CEO:
+    <ul>
+      <li>Built and ran small data centres: compute farms of 350+ dual-socket Xeon machines on Windows (~40 cores each, 14,000+ cores in total) for high-load computation</li>
+      <li>Designed closed networks and secure data exchange with government agencies</li>
+      <li>Took over the IT of a seaport in Rostov-on-Don and rebuilt it in 2–3 months: new configuration across the network and systems, equipment procurement, takeover from the previous administrator</li>
+      <li>Launched a new office from scratch, from network design and procurement to installing workstations and cabling</li>
+      <li>Built the IT department: ran the hiring and interviews, onboarded the new engineers</li>
+    </ul></span></li>
+</ul>
+
+<h2>Languages</h2>
+<p>Russian — native. English — working: fluent in writing, comfortable in technical conversation.</p>
+
+<h2>Contact</h2>
 <p class="links">
+  <a href="mailto:bektineyev@gmail.com">bektineyev@gmail.com</a>
+  <a href="https://www.linkedin.com/in/rbektineyev/">LinkedIn</a>
   <a href="https://github.com/ElliassCross">GitHub</a>
-  <a href="mailto:bektineyev@gmail.com">Email</a>
 </p>
 
-<footer>
-  Kokshetau, Kazakhstan · UTC+5
-</footer>
+<footer>Rashid Bektineyev · bektineyev.com</footer>
 
 </body>
 </html>

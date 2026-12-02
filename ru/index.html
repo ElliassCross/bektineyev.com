@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рашид Бектинеев — архитектор ИТ-решений, локальный ИИ</title>
+<meta name="description" content="Архитектор ИТ-решений для ИИ на собственном железе заказчика: оборудование, инференс, платформа и эксплуатация.">
+<link rel="canonical" href="https://bektineyev.com/ru/">
+<link rel="alternate" hreflang="en" href="https://bektineyev.com/">
+<link rel="alternate" hreflang="ru" href="https://bektineyev.com/ru/">
+<meta property="og:title" content="Рашид Бектинеев — архитектор ИТ-решений">
+<meta property="og:description" content="ИИ-системы на собственном железе под ключ: оборудование, инференс, платформа, эксплуатация.">
+<meta property="og:url" content="https://bektineyev.com/ru/">
+<meta property="og:type" content="profile">
+<style>
+:root { --fg:#1a1a1a; --muted:#666; --link:#0b5fff; --rule:#e5e5e5; --bg:#fff; --tag:#f2f2f2; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg:#e8e8e8; --muted:#9a9a9a; --link:#6ea8ff; --rule:#2a2a2a; --bg:#141414; --tag:#1f1f1f; }
+}
+* { box-sizing: border-box; }
+body {
+  max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 6rem;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--fg); background: var(--bg);
+}
+.lang { text-align: right; font-size: .875rem; margin-bottom: 2rem; color: var(--muted); }
+.lang a, .lang b { margin-left: .75rem; }
+h1 { font-size: 1.6rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
+.role { font-size: 1.05rem; margin: 0 0 .25rem; }
+.where { color: var(--muted); margin: 0 0 2rem; font-size: .9375rem; }
+h2 {
+  font-size: .8rem; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); font-weight: 600;
+  margin: 3rem 0 1.1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+p { margin: 0 0 1rem; }
+ul { list-style: none; padding: 0; margin: 0; }
+.items > li { margin-bottom: 1.75rem; }
+.t { font-weight: 600; display: block; margin-bottom: .15rem; }
+.m { color: var(--muted); font-size: .875rem; display: block; margin-bottom: .35rem; }
+.d { display: block; }
+.d ul { margin: .4rem 0 0; }
+.d ul li { padding-left: 1rem; position: relative; margin-bottom: .2rem; }
+.d ul li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
+.stack { display: grid; grid-template-columns: 9rem 1fr; gap: .45rem 1rem; font-size: .9375rem; }
+.stack dt { color: var(--muted); }
+.stack dd { margin: 0; }
+.cv li { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; margin-bottom: .8rem; }
+.cv .y { color: var(--muted); font-size: .9375rem; }
+.links a { margin-right: 1.25rem; }
+.off { color: var(--muted); font-size: .8125rem; }
+footer { margin-top: 4rem; color: var(--muted); font-size: .875rem; }
+@media (max-width: 30rem) {
+  .stack, .cv li { grid-template-columns: 1fr; gap: .1rem; }
+  .stack dd { margin-bottom: .6rem; }
+}
+</style>
+</head>
+<body>
+<nav class="lang"><a href="/" hreflang="en" lang="en">EN</a><b>RU</b></nav>
+
+<h1>Рашид Бектинеев</h1>
+<p class="role">Архитектор ИТ-решений — ИИ-инфраструктура на собственном железе</p>
+<p class="where">Кокшетау, Казахстан · UTC+5 · открыт к удалённой работе</p>
+
+<p>
+Проектирую и строю ИИ-системы, которые работают на оборудовании заказчика: подбор и сборка
+серверов, запуск моделей на них, платформа и интеграции поверх, мониторинг и эксплуатация —
+в том числе в закрытых контурах. Пишу код с шестнадцати лет и до сих пор сам строю то, что проектирую.
+</p>
+<p>
+Последние годы работаю в основном на AMD Instinct и ROCm. Публикую замеры: что конфигурация
+делает на самом деле, а не что обещает её паспорт.
+</p>
+
+<h2>Проекты</h2>
+<ul class="items">
+  <li>
+    <span class="t">NeuroBox — автономный ИИ-сервер</span>
+    <span class="m">Технический директор · 2025–2026</span>
+    <span class="d">
+      Аппаратно-программный комплекс стоимостью от 100 млн тенге: ИИ работает полностью автономно, в закрытом контуре заказчика — для организаций, которым нельзя отдавать данные в публичное облако.
+      Железо собрал и софт написал я; дальше платформу год развивала команда из трёх человек.
+      Представлен на EXPO в Астане в сентябре 2025 года как первый казахстанский автономный суперкомпьютер.
+      <ul>
+        <li>2× AMD Instinct MI210, AMD Threadripper PRO, ROCm, инференс на llama.cpp</li>
+        <li>Платформа агентов с MCP-коннекторами, обработкой документов и многоязычным веб-интерфейсом</li>
+        <li>Подключаемые бизнес-модули: анализ тендеров (локальная модель разбирает весь пакет документации, у каждого значения — цитата, сверенная с источником) и отбор резюме</li>
+      </ul>
+    </span>
+  </li>
+  <li>
+    <span class="t">Платформа анализа нормативных документов на LLM в изолированном контуре заказчика</span>
+    <span class="m">Технический руководитель проекта · 2026 — сейчас</span>
+    <span class="d">
+      LLM-конвейер анализа нормативных документов, развёрнутый в закрытой сети заказчика.
+      Один из моих текущих проектов: веду его технически, полностью переделал архитектуру и собрал всю инфраструктуру, вывел из среды разработки в промышленную эксплуатацию.
+      <ul>
+        <li>Развёртывание в закрытой сети с контролируемым внешним доступом</li>
+        <li>CI/CD, управление секретами, мониторинг и оповещения</li>
+        <li>Информационная безопасность: подготовка системы и документации под требования ИБ заказчика</li>
+        <li>Сократил полный прогон анализа с ~6,5 часа до 2–4 часов</li>
+        <li>Переработал все обращения к LLM в конвейере и ввёл управление нагрузкой на общий LLM-сервис — длинные прогоны доходят до конца без сбоев</li>
+        <li>Выровнял весь контейнерный стек под единый стандарт</li>
+      </ul>
+    </span>
+  </li>
+  <li>
+    <span class="t">Проектирование ЦОДа и ИИ-кластера</span>
+    <span class="m">Архитектор · 2026 — сейчас</span>
+    <span class="d">
+      Требования и архитектура модульного ЦОДа на ~400 кВт и первого ИИ-кластера для него:
+      десять стоек по ~20 кВт, GPU-серверы по 8× AMD Instinct MI355X, два независимых контура питания и сети,
+      фабрика 200 GbE RoCE, NVMe-хранилище и резервное копирование. Закупка поэтапно, начиная с одного GPU-сервера. На стадии переговоров — площадка на 50 МВт.
+    </span>
+  </li>
+  <li>
+    <span class="t">Собственная платформа для разработки с ИИ-агентами</span>
+    <span class="m">Постоянно</span>
+    <span class="d">
+      Написанный мной харнес, в котором ИИ-агенты пишут код под гейты качества: самодостаточные пакеты задач,
+      приёмочные тесты до кода, мутационное тестирование перед релизом, проверка секретов на каждом коммите
+      и агент-архитектор, который ревьюит работу исполнителя. Работает на моей собственной инфраструктуре с полным мониторингом и оповещениями.
+    </span>
+  </li>
+</ul>
+
+<h2>Статьи и открытый код</h2>
+<ul class="items">
+  <li>
+    <a class="t" href="/writing/28-gbs-between-the-cards/">28 GB/s between the cards, and it doesn't matter</a>
+    <span class="d">Статья на английском. Тензорный параллелизм на паре AMD Instinct без моста: канал выдаёт 89% теоретического потолка, а конфигурация всё равно непригодна — и дело не в пропускной способности.</span>
+  </li>
+  <li>
+    <a class="t" href="https://github.com/ElliassCross/instinct-pcie-inference">instinct-pcie-inference</a>
+    <span class="d">Замеры, инструменты и сырые данные с двух MI210 на PCIe без Infinity Fabric: проба HIP peer-to-peer, прогон по параллельности с учётом энергии, восемь описанных подводных камней.</span>
+  </li>
+  <li>
+    <a class="t" href="https://github.com/ElliassCross/production-llm-serving">production-llm-serving</a>
+    <span class="d">Что разворачивать на узле с двумя GPU и почему: две независимые реплики за маршрутизатором и замер под каждым решением. 813 ток/с суммарно, нагрузка делится поровну.</span>
+  </li>
+</ul>
+
+<h2>Стек</h2>
+<dl class="stack">
+  <dt>ИИ и инференс</dt><dd>AMD Instinct, ROCm, llama.cpp, vLLM, эмбеддинги и RAG (pgvector, Qdrant), MCP, агенты</dd>
+  <dt>Инфраструктура</dt><dd>Linux, Docker, systemd, nginx, WireGuard, Cloudflare (Tunnel, Access, Pages)</dd>
+  <dt>Эксплуатация</dt><dd>Prometheus, Grafana, Loki, Alertmanager, GitLab CI/CD, Vault</dd>
+  <dt>Разработка</dt><dd>Python, TypeScript / Node.js, PostgreSQL, SQLite, pytest, мутационное тестирование</dd>
+</dl>
+
+<h2>Опыт</h2>
+<ul class="cv">
+  <li><span class="y">2026 — сейчас</span><span>Архитектор ИТ-решений, Stream Solutions</span></li>
+  <li><span class="y">2025 — 2026</span><span>Технический директор, NeuroBox (локальный ИИ). В 2025 году пришёл в Stream Solutions, затем переведён в NeuroBox</span></li>
+  <li><span class="y">2022 — 2025</span><span class="d">Руководитель ИТ-проектов / инженер ИТ-инфраструктуры, НСК «Экосфера», Москва <small class="off">(официально — системный администратор)</small>. Вёл инфраструктуру и проекты в прямом подчинении руководителю компании:
+    <ul>
+      <li>Строил и вёл мини-ЦОДы: вычислительные фермы из 350+ двухсокетных машин на Xeon под Windows (~40 ядер в каждой, 14 000+ ядер всего) под высоконагруженные расчёты</li>
+      <li>Проектировал закрытые сети и защищённый обмен данными с госструктурами</li>
+      <li>Принял ИТ морского порта в Ростове-на-Дону и за 2–3 месяца перестроил: полная перенастройка сети и систем, закупка оборудования, приём дел у прежнего администратора</li>
+      <li>Запустил новый офис с нуля — от проектирования сети и закупки до установки рабочих мест и монтажа</li>
+      <li>Сформировал ИТ-отдел: сам провёл отбор и собеседования, ввёл новых инженеров в работу</li>
+    </ul></span></li>
+</ul>
+
+<h2>Языки</h2>
+<p>Русский — родной. Английский — рабочий: свободно письменно, уверенно в технических разговорах.</p>
+
+<h2>Контакты</h2>
+<p class="links">
+  <a href="mailto:bektineyev@gmail.com">bektineyev@gmail.com</a>
+  <a href="https://www.linkedin.com/in/rbektineyev/">LinkedIn</a>
+  <a href="https://github.com/ElliassCross">GitHub</a>
+</p>
+
+<footer>Рашид Бектинеев · bektineyev.com</footer>
+
+</body>
+</html>
